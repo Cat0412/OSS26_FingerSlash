@@ -2,6 +2,8 @@
 
 import pygame
 
+from finger_slash_game import placeholder_art
+
 WIDTH, HEIGHT = 800, 600
 FPS = 60
 
@@ -17,13 +19,20 @@ def run(max_frames=None):
         screen = pygame.display.set_mode((WIDTH, HEIGHT))
         pygame.display.set_caption("FingerSlash")
         clock = pygame.time.Clock()
+        # 임시: 플레이스홀더 그림 확인용. #7·#12 구현 시 지운다.
+        background = placeholder_art.make_background(WIDTH, HEIGHT)
+        items = [placeholder_art.make_fruit(kind, 50)
+                 for kind in placeholder_art.FRUIT_DRAWERS]
+        items.append(placeholder_art.make_bomb(50))
         frames = 0
         running = True
         while running and (max_frames is None or frames < max_frames):
             for event in pygame.event.get():
                 if event.type == pygame.QUIT:
                     running = False
-            screen.fill((0, 0, 0))
+            screen.blit(background, (0, 0))
+            for i, item in enumerate(items):
+                screen.blit(item, (70 + i * 180, HEIGHT // 2 - 50))
             pygame.display.flip()
             clock.tick(FPS)
             frames += 1
