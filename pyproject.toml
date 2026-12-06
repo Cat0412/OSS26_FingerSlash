@@ -23,6 +23,9 @@ Repository = "https://github.com/Cat0412/OSS26_FingerSlash"
 [tool.setuptools.packages.find]
 where = ["src"]
 
+[tool.setuptools.package-data]
+finger_slash_game = ["assets/**/*"]
+
 [tool.pytest.ini_options]
 pythonpath = ["src"]
 testpaths = ["tests"]

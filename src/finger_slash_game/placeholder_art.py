@@ -3,6 +3,9 @@
 이미지 파일 없이 pygame.draw로만 그린다. 호출하는 쪽은 make_fruit만
 쓰면 되므로, 나중에 FRUIT_DRAWERS의 값을 이미지를 불러오는 함수로
 바꾸면 호출 코드는 고치지 않아도 된다.
+
+assets/images의 placeholder PNG는 tools/generate_placeholders.py가
+이 모듈로 만든다. PNG를 다시 만들 때 쓰므로 지우지 않는다.
 """
 
 import pygame
