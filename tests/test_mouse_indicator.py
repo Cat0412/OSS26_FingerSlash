@@ -1,4 +1,4 @@
-"""Check the mouse indicator using real Pygame surfaces."""
+"""실제 Pygame 표면에서 마우스 위치 표시를 확인한다."""
 
 import pygame
 
@@ -6,14 +6,14 @@ from finger_slash_game.game import run
 
 
 def test_mouse_indicator_disappears_after_release(monkeypatch):
-    """Draw the active position in the first frame and clear it in the next."""
+    """첫 프레임에 입력 위치를 그리고 다음 프레임에서 지우는지 확인한다."""
     states = iter([(True, False, False), (False, False, False)])
     position = (100, 200)
     pixels = []
     flip = pygame.display.flip
 
     def capture_frame():
-        """Record the rendered pixel before presenting the frame."""
+        """프레임을 표시하기 전에 그려진 픽셀을 기록한다."""
         pixels.append(tuple(pygame.display.get_surface().get_at(position))[:3])
         flip()
 

@@ -1,4 +1,4 @@
-"""Expose mouse input through the game's position interface."""
+"""게임의 위치 입력 인터페이스로 마우스 입력을 제공한다."""
 
 from collections.abc import Callable
 from typing import Protocol
@@ -8,21 +8,21 @@ MouseState = tuple[bool, Position]
 
 
 class PositionInput(Protocol):
-    """Provide the current position from a mouse or hand input source."""
+    """마우스나 손 입력 소스의 현재 위치를 제공한다."""
 
     def get_position(self) -> Position | None:
-        """Return screen-pixel coordinates, or None when input is absent."""
+        """화면 픽셀 좌표를 반환하며, 입력이 없으면 None을 반환한다."""
         ...
 
 
 class MouseInput:
-    """Report a mouse position only while the left button is held."""
+    """왼쪽 버튼을 누르는 동안에만 마우스 위치를 반환한다."""
 
     def __init__(self, read_state: Callable[[], MouseState]) -> None:
-        """Accept a reader that returns the left-button state and position."""
+        """왼쪽 버튼 상태와 위치를 반환하는 함수를 받는다."""
         self._read_state = read_state
 
     def get_position(self) -> Position | None:
-        """Read the latest mouse state and return any active position."""
+        """최신 마우스 상태를 읽고 입력이 있으면 위치를 반환한다."""
         pressed, position = self._read_state()
         return position if pressed else None
