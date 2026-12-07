@@ -39,6 +39,7 @@ Closes #
 - [ ] 모든 줄을 설명할 수 있다
 - [ ] 변경 줄 수 150줄 이하 (넘으면 `크기 예외`에 이유를 적음)
 - [ ] 테스트를 같은 PR에 넣었거나, 필요 없는 이유를 적었다
+- [ ] PR을 올리기 전에 `pytest`를 로컬에서 실행하고 결과를 `테스트 방법`에 적었다
 - [ ] docstring / README를 필요한 만큼 고쳤다
 - [ ] 생성 파일(.venv, dist, site 등)이나 토큰이 들어가지 않았다
 - [ ] 내가 열어 둔 PR이 이 PR 포함 3개 이하다
@@ -46,6 +47,8 @@ Closes #
 - [ ] 머지 후 원격·로컬 브랜치 삭제
 
 ## 머지 안내
-작성자가 아닌 팀원 1명 이상 승인 후, 작성자가 아닌 사람이 Squash and Merge 하고 원격 브랜치를 바로 삭제해 주세요.
-작성자는 로컬 브랜치도 정리합니다: `git switch main` → `git pull` → `git fetch --prune` → `git branch -D <브랜치>`
+작성자가 아닌 팀원 1명 이상 승인(마지막 push 이후) + 모든 리뷰 스레드 해결 후, 작성자가 아닌 사람이 Squash and Merge 하고 원격 브랜치를 바로 삭제해 주세요.
+승인할 때는 무엇을 확인했는지 한두 줄로 적어 주세요. (예: pytest 통과 확인, 빈 리스트 입력도 직접 실행해 봄)
+머지 담당자는 squash 커밋 제목을 `type: 한국어 설명` 형식으로, 본문을 커밋 규칙(5장)대로 정리하고 마지막 줄에 `Closes #N` 또는 `Refs #N`을 남겨 주세요.
+작성자는 PR 머지를 확인한 뒤 로컬 브랜치도 정리합니다: `git switch main` → `git pull` → `git fetch --prune` → `git branch -D <브랜치>`
 쌓인 PR이면 머지 후 다음 브랜치에서 `git merge origin/main` 후 push 합니다.
