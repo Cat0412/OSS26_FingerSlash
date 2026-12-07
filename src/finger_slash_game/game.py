@@ -2,7 +2,7 @@
 
 import pygame
 
-from finger_slash_game.input_manager import MouseInput, MouseState
+from finger_slash_game.input_manager import MouseInput, MouseState, PositionInput
 
 WIDTH, HEIGHT = 1280, 720
 FPS = 60
@@ -27,7 +27,7 @@ def run(max_frames=None, *, mouse_input=False):
         clock = pygame.time.Clock()
         frames = 0
         running = True
-        mouse = MouseInput(_read_mouse_state) if mouse_input else None
+        mouse: PositionInput | None = MouseInput(_read_mouse_state) if mouse_input else None
         while running and (max_frames is None or frames < max_frames):
             for event in pygame.event.get():
                 if event.type == pygame.QUIT:
