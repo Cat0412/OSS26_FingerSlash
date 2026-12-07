@@ -32,6 +32,7 @@ pytest
 화면 없이 실행하려면(CI와 같은 방식) SDL 더미 드라이버를 쓰고 프레임 수를 정합니다.
 
 ```powershell
-$env:SDL_VIDEODRIVER = "dummy"     # bash: export SDL_VIDEODRIVER=dummy
+$env:SDL_VIDEODRIVER = "dummy"
 python main.py --max-frames 60
+Remove-Item Env:SDL_VIDEODRIVER   # 해제하지 않으면 이 창에서 게임 창이 뜨지 않음(또는 새 창 열기)
 ```
