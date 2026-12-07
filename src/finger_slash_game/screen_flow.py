@@ -1,4 +1,4 @@
-"""Manage screen transitions independently of drawing and input hardware."""
+"""화면 그리기와 입력 장치에서 분리해 화면 전환을 관리한다."""
 
 from collections.abc import Callable
 from enum import Enum
@@ -6,7 +6,7 @@ from typing import Generic, Protocol, TypeVar
 
 
 class Screen(Enum):
-    """Identify the screen the game should display."""
+    """게임이 표시할 화면을 구분한다."""
 
     START = "start"
     PLAYING = "playing"
@@ -14,16 +14,16 @@ class Screen(Enum):
 
 
 class GameState(Protocol):
-    """Expose the fields needed from the game rules."""
+    """게임 규칙에서 화면 전환에 필요한 필드를 제공한다."""
 
     @property
     def score(self) -> int:
-        """Return the current score."""
+        """현재 점수를 반환한다."""
         ...
 
     @property
     def game_over(self) -> bool:
-        """Return whether play has ended."""
+        """게임이 끝났는지 반환한다."""
         ...
 
 
@@ -31,7 +31,7 @@ State = TypeVar("State", bound=GameState)
 
 
 class ScreenFlow(Generic[State]):
-    """Own the active screen, game state, and high-score display values."""
+    """현재 화면과 게임 상태, 표시할 최고 점수를 관리한다."""
 
     def __init__(
         self,
@@ -40,7 +40,7 @@ class ScreenFlow(Generic[State]):
         save_high_score: Callable[[int, str], bool],
         score_path: str = "highscore.json",
     ) -> None:
-        """Read the high score and retain the game factory and score callbacks."""
+        """최고 점수를 읽고 게임 생성 함수와 점수 처리 함수를 보관한다."""
         self.screen = Screen.START
         self.game: State | None = None
         self.high_score = load_high_score(score_path)
@@ -50,7 +50,7 @@ class ScreenFlow(Generic[State]):
         self._score_path = score_path
 
     def update(self, button_activated: bool = False) -> None:
-        """Advance the screen using the active button's one-shot activation."""
+        """현재 버튼의 한 번만 발생하는 발동 신호에 따라 화면을 전환한다."""
         if self.screen is Screen.PLAYING:
             if self.game is not None and self.game.game_over:
                 score = self.game.score

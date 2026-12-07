@@ -1,4 +1,4 @@
-"""Exercise screen flow with actual button input and temporary score storage."""
+"""실제 버튼 입력과 임시 점수 저장소로 화면 전환을 테스트한다."""
 
 import json
 from dataclasses import dataclass
@@ -13,7 +13,7 @@ from finger_slash_game.screen_flow import Screen, ScreenFlow
 
 @dataclass
 class Game:
-    """Supply mutable fake game rules for transition tests."""
+    """화면 전환 테스트에 사용할 변경 가능한 가짜 게임 상태를 제공한다."""
 
     score: int = 0
     lives: int = 3
@@ -21,7 +21,7 @@ class Game:
 
 
 def test_starts_after_one_second_hover():
-    """Use real hover activation and verify a game is created only at 1s."""
+    """실제 체류 버튼으로 1초가 됐을 때만 게임이 만들어지는지 확인한다."""
     new_game = Mock(side_effect=Game)
     flow = ScreenFlow(new_game, lambda _: 10, Mock())
     assert flow.high_score == 10
@@ -37,13 +37,13 @@ def test_starts_after_one_second_hover():
 
 @pytest.mark.parametrize("score", [15, 5, 10])
 def test_game_over_updates_score_once(tmp_path, score):
-    """Write a JSON record only for a higher score and preserve existing bytes."""
+    """더 높은 점수만 JSON으로 저장하고 기존 파일 내용이 보존되는지 확인한다."""
     path = tmp_path / "highscore.json"
     original = '{"score":10,"date":"2026-12-06"}'
     path.write_text(original, encoding="utf-8")
 
     def save_score(value, filename):
-        """Simulate the public score API using its JSON file format."""
+        """JSON 파일 형식으로 공개 점수 API의 동작을 흉내 낸다."""
         destination = Path(filename)
         if value <= json.loads(destination.read_text(encoding="utf-8"))["score"]:
             return False
@@ -66,7 +66,7 @@ def test_game_over_updates_score_once(tmp_path, score):
 
 
 def test_restart_replaces_game_once():
-    """Use one fresh state on restart and ignore repeated activation in play."""
+    """재시작 시 새 상태를 한 번만 만들고 게임 중 반복 발동은 무시하는지 확인한다."""
     new_game = Mock(side_effect=Game)
     flow = ScreenFlow(new_game, lambda _: 0, Mock(return_value=True))
     flow.update(button_activated=True)
