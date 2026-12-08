@@ -1,0 +1,48 @@
+from itertools import islice
+
+import pytest
+
+from finger_slash_game.fruit_physics import Projectile, launches
+
+
+@pytest.mark.parametrize("dt, steps", [(0.5, 1), (0.01, 50)])
+def test_trajectory(dt, steps):
+    obj = Projectile(100, 700, 50, -600, "fruit")
+    for _ in range(steps):
+        obj.update(dt)
+    assert (obj.x, obj.y, obj.vx, obj.vy) == pytest.approx(
+        (125, 525, 50, -100), abs=1e-6, rel=0
+    )
+
+
+def test_seeded_launches():
+    first = list(islice(launches(1280, 720, seed=7), 20))
+    replay = launches(1280, 720, seed=7)
+    for obj in first:
+        assert vars(obj) == vars(next(replay))
+        assert 0 <= obj.x < 1280 and obj.y - obj.radius >= 720
+        assert obj.vy < 0 and not obj.has_fallen(720)
+    assert {obj.kind for obj in first} == {"fruit", "bomb"}
+    for field in ("x", "vx", "vy"):
+        assert len({getattr(obj, field) for obj in first}) > 1
+
+
+@pytest.mark.parametrize("y, vy, fallen", [(741, -1, False), (741, 0, False),
+                                          (740, 1, False), (741, 1, True)])
+def test_fall_boundary(y, vy, fallen):
+    assert Projectile(10, y, 0, vy, "fruit").has_fallen(720) is fallen
+
+
+def test_slice_removes_only_target_once():
+    twin = Projectile(10, 100, 0, 10, "fruit")
+    target = Projectile(10, 100, 0, 10, "fruit")
+    active = [twin, target]
+    assert target.slice(active)
+    assert active == [twin]
+    assert not target.slice(active)
+    target.update(2)
+    assert target.y - target.radius > 720
+    assert not target.has_fallen(720)
+    with pytest.raises(ValueError):
+        twin.slice([])
+    assert not twin.sliced
