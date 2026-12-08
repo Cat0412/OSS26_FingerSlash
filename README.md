@@ -1,4 +1,4 @@
-# OSS26_FingerSlash
+# OSS26-FruitNinja_app
 A webcam-controlled fruit slicing game using real-time hand tracking and Pygame.
 
 ## 설치
@@ -36,3 +36,6 @@ $env:SDL_VIDEODRIVER = "dummy"
 python main.py --max-frames 60
 Remove-Item Env:SDL_VIDEODRIVER   # 해제하지 않으면 이 창에서 게임 창이 뜨지 않음(또는 새 창 열기)
 ```
+## 팀 규칙(Team Rules)
+
+팀의 협업 규칙은 team-rules.md를 참고하세요.
