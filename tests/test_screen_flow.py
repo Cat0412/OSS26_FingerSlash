@@ -66,18 +66,18 @@ def test_game_over_updates_score_once(tmp_path, score):
 
 
 def test_restart_replaces_game_once():
-    """재시작 시 새 상태를 한 번만 만들고 게임 중 반복 발동은 무시하는지 확인한다."""
-    new_game = Mock(side_effect=Game)
+    """재시작 상태를 한 번만 만들고 플레이 중 반복 발동은 무시하는지 확인한다."""
+    previous = Game(score=15, lives=0)
+    restarted = Game()
+    new_game = Mock(side_effect=[previous, restarted])
     flow = ScreenFlow(new_game, lambda _: 0, Mock(return_value=True))
     flow.update(button_activated=True)
-    previous = flow.game
-    previous.score, previous.lives, previous.game_over = 15, 0, True
+    previous.game_over = True
     flow.update()
     new_game.reset_mock()
     for _ in range(2):
         flow.update(button_activated=True)
     assert flow.screen is Screen.PLAYING
-    assert flow.game is not previous
-    assert (flow.game.score, flow.game.lives) == (0, 3)
+    assert flow.game is restarted
     assert not flow.new_record
-    new_game.assert_called_once_with()
+    assert new_game.call_count == 1
