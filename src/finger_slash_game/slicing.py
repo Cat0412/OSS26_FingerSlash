@@ -6,6 +6,9 @@ import numpy as np
 def track_fingertip(x: float, y: float, width: int, height: int) -> tuple[int, int]:
     """Convert normalized fingertip coordinates to screen coordinates.
 
+    Coordinates outside 0 to 1 are clamped to the nearest screen edge
+    pixel, so the result is always inside the screen.
+
     Args:
         x (float): Normalized horizontal coordinate (0 to 1).
         y (float): Normalized vertical coordinate (0 to 1).
@@ -16,20 +19,23 @@ def track_fingertip(x: float, y: float, width: int, height: int) -> tuple[int, i
         tuple[int, int]: Fingertip position in screen pixels.
 
     Raises:
-        ValueError: If coordinates or dimensions are invalid.
+        ValueError: If x or y is NaN or infinite, or if width or height
+            is not positive.
 
     Examples:
         >>> track_fingertip(0.5, 0.5, 1280, 720)
         (640, 360)
+        >>> track_fingertip(1.2, -0.1, 1280, 720)
+        (1279, 0)
     """
-    if not (0.0 <= x <= 1.0 and 0.0 <= y <= 1.0):
-        raise ValueError("x and y must be between 0 and 1")
+    if not (np.isfinite(x) and np.isfinite(y)):
+        raise ValueError("x and y must be finite numbers")
     if width <= 0 or height <= 0:
         raise ValueError("width and height must be positive")
 
-    # 버림 후 마지막 픽셀(width - 1)로 제한해 x=1.0이 화면 밖으로 나가지 않게 함
-    px = min(int(x * width), width - 1)
-    py = min(int(y * height), height - 1)
+    # 버림 후 0 ~ 마지막 픽셀(width - 1)로 제한해 화면 밖 좌표를 화면 끝으로 보냄
+    px = min(max(int(x * width), 0), width - 1)
+    py = min(max(int(y * height), 0), height - 1)
     return (px, py)
 
 

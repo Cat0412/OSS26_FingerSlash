@@ -34,12 +34,16 @@ def test_track_fingertip_returns_tuple_of_two_ints():
 
 
 @pytest.mark.parametrize(
-    ("x", "y"),
-    [(-0.1, 0.5), (1.1, 0.5), (0.5, -0.1), (0.5, 1.1)],
+    ("x", "y", "expected"),
+    [
+        (1.2, -0.1, (WIDTH - 1, 0)),
+        (-0.5, 1.5, (0, HEIGHT - 1)),
+        (0.5, 0.5, (640, 360)),
+    ],
 )
-def test_track_fingertip_out_of_range_coordinates_raise(x, y):
-    with pytest.raises(ValueError):
-        track_fingertip(x, y, WIDTH, HEIGHT)
+def test_track_fingertip_out_of_range_coordinates_are_clamped(x, y, expected):
+    # 화면 밖 좌표는 오류 대신 가장 가까운 화면 끝 픽셀로 제한한다.
+    assert track_fingertip(x, y, WIDTH, HEIGHT) == expected
 
 
 @pytest.mark.parametrize(
@@ -51,7 +55,17 @@ def test_track_fingertip_non_positive_dimensions_raise(width, height):
         track_fingertip(0.5, 0.5, width, height)
 
 
-@pytest.mark.parametrize(("x", "y"), [(math.nan, 0.5), (0.5, math.nan)])
+@pytest.mark.parametrize(
+    ("x", "y"),
+    [
+        (math.nan, 0.5),
+        (0.5, math.nan),
+        (math.inf, 0.5),
+        (0.5, math.inf),
+        (-math.inf, 0.5),
+        (0.5, -math.inf),
+    ],
+)
 def test_track_fingertip_nan_coordinates_raise(x, y):
     with pytest.raises(ValueError):
         track_fingertip(x, y, WIDTH, HEIGHT)
