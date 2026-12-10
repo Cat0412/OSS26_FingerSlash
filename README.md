@@ -23,6 +23,8 @@ python main.py
 
 창을 닫으면 종료됩니다. 지금은 마우스 입력 기준으로 개발 중이며, 손 인식 라이브러리는 나중에 연결합니다.
 
+마우스로 시작하거나 재시작하려면 `python main.py --input mouse`를 실행한 뒤 왼쪽 버튼을 누른 채 START 또는 RESTART 위에 1초 머무세요.
+
 ## 테스트
 
 ```powershell
