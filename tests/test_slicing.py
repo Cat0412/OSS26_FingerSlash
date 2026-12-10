@@ -39,6 +39,7 @@ def test_track_fingertip_returns_tuple_of_two_ints():
         (1.2, -0.1, (WIDTH - 1, 0)),
         (-0.5, 1.5, (0, HEIGHT - 1)),
         (0.5, 0.5, (640, 360)),
+        (1e308, -1e308, (WIDTH - 1, 0)),  # 곱하기 전에 제한하지 않으면 OverflowError
     ],
 )
 def test_track_fingertip_out_of_range_coordinates_are_clamped(x, y, expected):
