@@ -39,10 +39,9 @@ def test_fallen_fruit_costs_a_life_and_is_removed():
 
 def test_three_sliced_bombs_end_game_and_freeze_state():
     game = GameSession(seed=7)
-    for _ in range(3):
-        game.active.append(Still(640, 360, 0, 0, "bomb"))
-        game.update(0.01, *SWIPE)
-    assert game.game_over and game.lives == 0
+    game.active += [Still(640, 360, 0, 0, "bomb") for _ in range(3)] + [Still(640, 360, 0, 0, "fruit")]
+    game.update(0.01, *SWIPE)  # 같은 프레임: 폭탄 3개 뒤 과일
+    assert game.game_over and (game.lives, game.score) == (0, 0)
     before = (game.elapsed, list(game.active), game.score)
     game.update(SPAWN_INTERVAL, *SWIPE)
     assert (game.elapsed, game.active, game.score) == before
