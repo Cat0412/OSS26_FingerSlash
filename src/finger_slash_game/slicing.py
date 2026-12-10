@@ -33,9 +33,12 @@ def track_fingertip(x: float, y: float, width: int, height: int) -> tuple[int, i
     if width <= 0 or height <= 0:
         raise ValueError("width and height must be positive")
 
-    # 버림 후 0 ~ 마지막 픽셀(width - 1)로 제한해 화면 밖 좌표를 화면 끝으로 보냄
-    px = min(max(int(x * width), 0), width - 1)
-    py = min(max(int(y * height), 0), height - 1)
+    # 곱하기 전에 0~1로 제한해 큰 유한 값(예: 1e308)이 inf가 되지 않게 하고,
+    # 버림 후 마지막 픽셀(width - 1)로 제한해 x=1.0이 화면 밖으로 나가지 않게 함
+    x = min(max(x, 0.0), 1.0)
+    y = min(max(y, 0.0), 1.0)
+    px = min(int(x * width), width - 1)
+    py = min(int(y * height), height - 1)
     return (px, py)
 
 
