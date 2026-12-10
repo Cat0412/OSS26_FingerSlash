@@ -37,7 +37,7 @@ class GameSession(GameRules):
         previous: tuple[float, float] | None,
         current: tuple[float, float] | None,
     ) -> None:
-        """발사·이동·베기·놓침 순서로 한 프레임을 진행한다. 게임이 끝났으면 무시한다.
+        """발사·이동·베기·놓침 순서로 한 프레임을 진행한다. 게임이 끝나면 같은 프레임 안에서도 점수·목숨은 더 바뀌지 않는다.
 
         Args:
             dt: 지난 프레임부터 경과한 시간(초).
