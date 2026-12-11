@@ -73,6 +73,36 @@ class Projectile:
         return True
 
 
+def launch(
+    rng: Random, width: int, height: int, speed: float = 1.0, bomb_chance: float = 0.5
+) -> Projectile:
+    """화면 바로 아래에서 물체 하나를 무작위 위치와 초기 속도로 발사한다.
+
+    Args:
+        rng: 위치, 속도, 종류를 뽑을 난수 생성기.
+        width: 화면 너비(px).
+        height: 화면 높이(px).
+        speed: vx, vy에 곱할 속도 배율.
+        bomb_chance: 폭탄이 나올 확률(0~1).
+    Returns:
+        과일 또는 폭탄 Projectile.
+    Raises:
+        ValueError: speed가 0 이하이거나 bomb_chance가 0~1 밖인 경우.
+    Examples:
+        >>> launch(Random(7), 1280, 720, bomb_chance=0).kind
+        'fruit'
+    """
+    if not (speed > 0 and 0 <= bomb_chance <= 1):
+        raise ValueError(f"need speed > 0 and 0 <= bomb_chance <= 1, got {speed=}, {bomb_chance=}")
+    return Projectile(
+        x=rng.uniform(0, width),
+        y=height + RADIUS,
+        vx=rng.uniform(-180, 180) * speed,
+        vy=rng.uniform(-750, -500) * speed,
+        kind="bomb" if rng.random() < bomb_chance else "fruit",
+    )
+
+
 def launches(width: int, height: int, seed: int | None = None):
     """호출자가 물체를 요청할 때마다 화면 바로 아래에서 발사한다.
 
@@ -90,10 +120,4 @@ def launches(width: int, height: int, seed: int | None = None):
     """
     rng = Random(seed)
     while True:
-        yield Projectile(
-            x=rng.uniform(0, width),
-            y=height + RADIUS,
-            vx=rng.uniform(-180, 180),
-            vy=rng.uniform(-750, -500),
-            kind=rng.choice(("fruit", "bomb")),
-        )
+        yield launch(rng, width, height)
