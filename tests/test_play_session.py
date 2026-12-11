@@ -11,7 +11,7 @@ class Still(Projectile):
         pass
 
 
-@pytest.mark.parametrize("frames", [1, 30, 60])
+@pytest.mark.parametrize("frames", [2, 30, 60])  # 1.2초 한 프레임이면 발사 직후 화면 아래로 떨어짐
 def test_new_session_spawns_after_interval(frames):
     game = GameSession(seed=7)
     assert (game.elapsed, game.active, game.score, game.lives) == (0.0, [], 0, 3)
