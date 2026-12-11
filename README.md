@@ -1,43 +1,87 @@
 # OSS26-FruitNinja_app
-A webcam-controlled fruit slicing game using real-time hand tracking and Pygame.
 
-## 설치
+## 1. What it does
 
-Python 3.10 이상이 필요합니다.
+FingerSlash는 손끝으로 과일을 베는 것을 목표로 하는 Pygame 게임입니다.
+현재 버전에서는 마우스 입력으로 시작 화면과 입력 표시를 확인할 수 있습니다.
+웹캠 입력과 실제 과일 베기를 게임 화면에 연결하는 작업은 진행 중입니다.
+
+## 2. Installation
+
+Python 3.10 이상이 필요합니다. [저장소](https://github.com/asimov-archive/OSS26-FruitNinja_app)에서
+**Code → Download ZIP**으로 소스를 받아 압축을 풀고, `main.py`가 있는 폴더에서 실행하세요.
 
 ```powershell
-git clone https://github.com/Cat0412/OSS26_FingerSlash.git
-cd OSS26_FingerSlash
 python -m venv .venv
-.venv\Scripts\Activate.ps1        # macOS/Linux: source .venv/bin/activate
-pip install -e ".[test]"
+.\.venv\Scripts\python.exe -m pip install -e ".[test]"
 ```
 
-`.[test]`는 테스트용 pytest까지 설치합니다. 게임만 실행하려면 `pip install -e .`로 충분합니다.
+macOS/Linux에서는 `.\.venv\Scripts\python.exe` 대신 `.venv/bin/python`을 사용합니다.
+게임만 실행할 경우에는 `-e .`로 설치할 수 있습니다.
 
-## 실행
+## 3. Quick start
 
 ```powershell
-python main.py
+.\.venv\Scripts\python.exe main.py
+.\.venv\Scripts\python.exe main.py --input mouse
 ```
 
-창을 닫으면 종료됩니다. 지금은 마우스 입력 기준으로 개발 중이며, 손 인식 라이브러리는 나중에 연결합니다.
+첫 명령은 기본 시작 화면을 엽니다. 마우스로 조작하려면 두 번째 명령을 사용하세요.
+왼쪽 버튼을 누른 채 START 위에 1초 동안 머무르면 시작 화면이 넘어갑니다.
+RESTART가 표시될 때도 같은 방식으로 누릅니다. 창을 닫으면 종료됩니다.
 
-마우스로 시작하거나 재시작하려면 `python main.py --input mouse`를 실행한 뒤 왼쪽 버튼을 누른 채 START 또는 RESTART 위에 1초 머무세요.
+- `--input mouse`: 마우스 입력을 켭니다.
+- `--max-frames N`: N프레임 뒤 자동 종료합니다.
+- `--help`: 실행 옵션을 표시합니다.
 
-## 테스트
+TODO: 웹캠 연결 후 손 인식 문제 해결 방법과 손을 빠르게 움직여 베는 조작법을 추가합니다.
+
+## 4. Dependencies
+
+| 패키지 | 최소 버전 | 용도 | 라이선스 |
+| --- | --- | --- | --- |
+| Pygame | 2.5 | 창, 그래픽, 마우스 입력 | LGPL 2.1 |
+| NumPy | 1.24 | 좌표와 베기 판정 계산 | BSD 3-Clause |
+| pytest | 8 | 선택 설치 `[test]` | MIT |
+
+## 5. Tests
 
 ```powershell
-pytest
+.\.venv\Scripts\python.exe -m pytest -q
 ```
 
-화면 없이 실행하려면(CI와 같은 방식) SDL 더미 드라이버를 쓰고 프레임 수를 정합니다.
+화면 없이 실행을 확인하려면 PowerShell에서 다음 명령을 사용합니다.
 
 ```powershell
 $env:SDL_VIDEODRIVER = "dummy"
-python main.py --max-frames 60
-Remove-Item Env:SDL_VIDEODRIVER   # 해제하지 않으면 이 창에서 게임 창이 뜨지 않음(또는 새 창 열기)
+$env:SDL_AUDIODRIVER = "dummy"
+.\.venv\Scripts\python.exe main.py --input mouse --max-frames 60
+Remove-Item Env:SDL_VIDEODRIVER, Env:SDL_AUDIODRIVER
 ```
-## 팀 규칙(Team Rules)
 
-팀의 협업 규칙은 team-rules.md를 참고하세요.
+## 6. Documentation
+
+- [팀 규칙](docs/team-rules.md)
+- [게임 설치·실행 문서 작업](https://github.com/asimov-archive/OSS26-FruitNinja_app/issues/14)
+
+## 7. Release
+
+TODO: 이미지 처리 패키지의 TestPyPI 연동과 배포 확인 후 설치 옵션을 추가합니다.
+실제 플레이 장면 GIF는 게임 화면 연동 후 추가합니다.
+
+## 8. Team
+
+| 이름 | GitHub |
+| --- | --- |
+| 양희 | asimov-hy |
+| 김민찬 | QuivyGM |
+| 하나근 | nageun-ha |
+| 유재준 | yj2trigger |
+| 이지민 | leejimin1016 |
+
+AI를 사용한 변경은 PR에 도구, 사용 위치와 방식, 작성자가 직접 수정하거나 확인한 내용을 공개합니다.
+자세한 협업 방식은 [팀 규칙](docs/team-rules.md)을 참고하세요.
+
+## 9. License
+
+[MIT License](LICENSE).
