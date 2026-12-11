@@ -1,8 +1,9 @@
 from itertools import islice
+from random import Random
 
 import pytest
 
-from finger_slash_game.fruit_physics import Projectile, launches
+from finger_slash_game.fruit_physics import Projectile, launch, launches
 
 
 @pytest.mark.parametrize("dt, steps", [(0.5, 1), (0.01, 50)])
@@ -46,3 +47,16 @@ def test_slice_removes_only_target_once():
     with pytest.raises(ValueError):
         twin.slice([])
     assert not twin.sliced
+
+
+def test_launch_bomb_chance_and_speed():
+    rng = Random(7)
+    objs = [launch(rng, 1280, 720, speed=2, bomb_chance=0) for _ in range(200)]
+    assert {obj.kind for obj in objs} == {"fruit"}
+    assert all(abs(obj.vx) <= 360 and -1500 <= obj.vy <= -1000 for obj in objs)
+
+
+@pytest.mark.parametrize("speed, bomb_chance", [(0, 0.5), (-1, 0.5), (1, -0.1), (1, 1.1)])
+def test_launch_rejects_bad_values(speed, bomb_chance):
+    with pytest.raises(ValueError):
+        launch(Random(7), 1280, 720, speed, bomb_chance)
