@@ -222,5 +222,6 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 
-# 게임이 실행한 폴더에 저장하는 최고 점수 파일
+# 예전 버전이 실행한 폴더에 만들던 최고 점수 파일 (지금은 사용자 데이터 폴더에 저장)
 highscore.json
+highscore.json.tmp
