@@ -1,4 +1,12 @@
-"""GameSession을 연결한 게임 루프를 가짜 입력과 고정 dt로 검증한다."""
+"""GameSession을 연결한 게임 루프를 가짜 입력과 고정 dt로 검증한다.
+
+구성:
+    FakePlayer: 메뉴 버튼 체류와 물체 베기를 흉내 내는 PositionInput.
+    _play(), bomb_game: game.run을 돌리는 도우미와 폭탄만 나오게 바꾼 픽스처.
+    test_*: 300프레임 무사 종료, 폭탄 3개로 게임 오버·점수 저장, 재시작 초기화를 확인한다.
+
+game.run, play_session.GameSession, difficulty.Difficulty를 사용한다.
+"""
 
 import json
 import os
@@ -27,7 +35,7 @@ class FakePlayer:
         return self.sessions[-1]
 
     def get_position(self) -> tuple[int, int] | None:
-        """현재 상태에 맞는 입력 위치를 반환한다."""
+        """메뉴면 버튼 중심, 첫 게임이면 가장 오래된 물체 좌우, 그 밖에는 None을 반환한다."""
         if not self.sessions or self.sessions[-1].game_over:
             return pygame.Rect(game.BUTTON).center
         session = self.sessions[-1]
@@ -42,7 +50,16 @@ class FakePlayer:
 
 
 def _play(monkeypatch, tmp_path, frames: int) -> FakePlayer:
-    """가짜 입력으로 run을 돌리고 입력 객체를 돌려준다."""
+    """가짜 입력과 고정 시드·dt로 run을 돌린다.
+
+    Args:
+        monkeypatch: GameSession 생성을 가로챌 pytest 픽스처.
+        tmp_path: 최고 점수 파일을 둘 임시 폴더.
+        frames: 돌릴 프레임 수.
+
+    Returns:
+        만들어진 세션 기록을 가진 FakePlayer.
+    """
     player = FakePlayer()
     monkeypatch.setattr(game, "GameSession", player.new_game)
     path = str(tmp_path / "highscore.json")
