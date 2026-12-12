@@ -41,7 +41,7 @@ class GameSession(GameRules):
         previous: tuple[float, float] | None,
         current: tuple[float, float] | None,
     ) -> None:
-        """발사·이동·베기·놓침 순서로 한 프레임을 진행한다. 발사 간격·속도·폭탄 확률은 경과 시간의 난이도를 따른다. 게임이 끝나면 같은 프레임 안에서도 점수·목숨은 더 바뀌지 않는다.
+        """발사·이동·베기·놓침 순서로 한 프레임을 진행한다. 발사 간격·속도·폭탄 확률은 경과 시간의 난이도를 따른다. 새 물체는 발사 이후 남은 시간만큼만 이동한다. 게임이 끝나면 같은 프레임 안에서도 점수·목숨은 더 바뀌지 않는다.
 
         Args:
             dt: 지난 프레임부터 경과한 시간(초).
@@ -53,7 +53,7 @@ class GameSession(GameRules):
             없음.
         Examples:
             >>> game = GameSession(seed=7)
-            >>> for _ in range(2):  # 1.2초 한 프레임이면 발사 직후 화면 아래로 떨어짐
+            >>> for _ in range(2):
             ...     game.update(SPAWN_INTERVAL / 2, None, None)
             >>> len(game.active)
             1
@@ -61,14 +61,17 @@ class GameSession(GameRules):
         if self.game_over:
             return
         self.elapsed += dt
+        for obj in self.active:
+            obj.update(dt)
+
         self._spawn_timer += dt
         # dt를 여러 번 더하면 간격보다 살짝 작아질 수 있으므로 오차를 허용해 제때 발사
         while self._spawn_timer >= (level := difficulty(self.elapsed)).interval - 1e-9:
-            self.active.append(launch(self._rng, self.width, self.height, level.speed, level.bomb_chance))
+            obj = launch(self._rng, self.width, self.height, level.speed, level.bomb_chance)
             self._spawn_timer -= level.interval
-
-        for obj in self.active:
-            obj.update(dt)
+            # 간격을 뺀 뒤 남은 시간은 이 물체가 발사된 뒤 흐른 시간이다.
+            obj.update(max(0.0, min(dt, self._spawn_timer)))
+            self.active.append(obj)
 
         # 프레임 이동 거리 기준이라 최소 속도에 dt를 곱해야 프레임률과 무관해짐
         if previous is not None and current is not None:

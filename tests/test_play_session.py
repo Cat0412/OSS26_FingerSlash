@@ -68,3 +68,26 @@ def test_seed_reproduces_session():
     first, second = games
     assert [vars(obj) for obj in first.active] == [vars(obj) for obj in second.active]
     assert (first.score, first.lives) == (second.score, second.lives) != (0, 3)
+
+
+def test_single_frame_at_spawn_interval_does_not_drop_new_fruit():
+    """발사 시점에서 프레임이 끝나면 새 과일은 발사 위치에 남는다."""
+    game = GameSession(seed=0)
+    game.update(SPAWN_INTERVAL, None, None)
+
+    assert len(game.active) == 1
+    fruit = game.active[0]
+    assert fruit.kind == "fruit"
+    assert fruit.y == game.height + fruit.radius
+    assert game.lives == 3
+
+
+def test_two_launches_in_one_frame_use_different_travel_times():
+    """두 번째 물체는 첫 번째보다 늦게 발사되어 프레임 끝에 막 생성된다."""
+    game = GameSession(seed=0)
+    game.update(2 * SPAWN_INTERVAL, None, None)
+
+    assert len(game.active) == 2
+    first, second = game.active
+    assert first.y < game.height + first.radius
+    assert second.y == game.height + second.radius
