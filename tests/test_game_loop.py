@@ -3,7 +3,9 @@
 구성:
     FakePlayer: 메뉴 버튼 체류와 물체 베기를 흉내 내는 PositionInput.
     _play(), bomb_game: game.run을 돌리는 도우미와 폭탄만 나오게 바꾼 픽스처.
-    test_*: 300프레임 무사 종료, 폭탄 3개로 게임 오버·점수 저장, 재시작 초기화를 확인한다.
+    FalsyInput: 거짓으로 평가되지만 호출 횟수를 세는 PositionInput.
+    test_*: 300프레임 무사 종료, 폭탄 3개로 게임 오버·점수 저장, 재시작 초기화,
+        거짓으로 평가되는 주입 입력도 입력 소스로 쓰이는지를 확인한다.
 
 game.run, play_session.GameSession, difficulty.Difficulty를 사용한다.
 """
@@ -95,3 +97,28 @@ def test_restart_creates_fresh_session(bomb_game):
     assert len(bomb_game.sessions) == 2
     assert bomb_game.sessions[1] is not bomb_game.sessions[0]
     assert bomb_game.restarted == (0.0, 0)
+
+
+class FalsyInput:
+    """bool()이 False인 주입 입력. run이 get_position을 몇 번 불렀는지 센다."""
+
+    def __init__(self) -> None:
+        """호출 횟수를 0으로 둔다."""
+        self.calls = 0
+
+    def __bool__(self) -> bool:
+        """참/거짓으로 입력 소스를 고르던 코드에서 무시되도록 항상 False를 반환한다."""
+        return False
+
+    def get_position(self) -> tuple[int, int] | None:
+        """호출 횟수를 늘리고 손이 없는 것처럼 None을 반환한다."""
+        self.calls += 1
+        return None
+
+
+def test_falsy_position_input_is_still_used(tmp_path):
+    """거짓으로 평가되는 입력을 주입해도 마우스 대신 그 입력을 매 프레임 읽는다."""
+    falsy = FalsyInput()
+    path = str(tmp_path / "highscore.json")
+    game.run(3, mouse_input=True, score_path=path, position_input=falsy, fixed_dt=1 / game.FPS)
+    assert falsy.calls == 3
