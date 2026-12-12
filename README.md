@@ -8,7 +8,7 @@ FingerSlash는 손끝으로 과일을 베는 것을 목표로 하는 Pygame 게�
 
 ## 2. Installation
 
-Python 3.10 이상이 필요합니다. [저장소](https://github.com/asimov-archive/OSS26-FruitNinja_app)에서
+Python 3.10~3.13 (3.14 이상은 Pygame 설치 파일이 아직 없음)이 필요합니다. [저장소](https://github.com/asimov-archive/OSS26-FruitNinja_app)에서
 **Code → Download ZIP**으로 소스를 받아 압축을 풀고, `main.py`가 있는 폴더에서 아래 스크립트를 실행하세요.
 
 | OS | 설치 | 실행 |
@@ -18,6 +18,7 @@ Python 3.10 이상이 필요합니다. [저장소](https://github.com/asimov-arc
 
 설치 스크립트는 `.venv` 가상환경을 만들고 게임을 설치합니다. 다시 실행해도 됩니다.
 테스트 도구까지 설치하려면 `install.bat dev` 또는 `sh install.sh dev`를 사용합니다.
+버전을 고르려면 `set PYTHON=C:\경로\python.exe` 후 `install.bat`, 또는 `PYTHON=/경로/python3 sh install.sh`를 실행합니다.
 
 스크립트 대신 직접 설치할 수도 있습니다.
 
