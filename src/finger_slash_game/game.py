@@ -113,8 +113,8 @@ def run(
             if flow.screen is not previous:
                 button = HoverButton(BUTTON, max_gap=MAX_HOVER_SAMPLE_GAP)
                 trail.update(None)
-            # 카메라 프레임이 아직 연결되지 않아 None(바탕색만). 손 입력(#5)에서 웹캠 RGB 프레임을 여기에 넘긴다
-            draw_background(screen, None)
+            # 손 입력(HandInput)이면 마지막 웹캠 프레임을, 아니면 None(바탕색만)을 그린다
+            draw_background(screen, getattr(source, "frame", None))
             if flow.screen is Screen.PLAYING:
                 draw_objects(screen, flow.game.active)
                 draw_trail(screen, trail)
