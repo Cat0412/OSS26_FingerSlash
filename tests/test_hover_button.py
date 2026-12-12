@@ -38,3 +38,17 @@ def _assert_interruption_requires_full_hover(interruption):
     assert not button.update(interruption, 2.1)
     assert not button.update((5, 5), 3.0)
     assert button.update((5, 5), 4.0)
+
+
+def test_delayed_sample_starts_a_new_hover():
+    """긴 입력 공백 뒤에는 다시 1초 동안 입력이 이어져야 한다."""
+    button = HoverButton((0, 0, 10, 10), max_gap=0.25)
+    assert not button.update((5, 5), 0.0)
+    assert not button.update((5, 5), 0.2)
+
+    assert not button.update((5, 5), 2.0)
+    assert button.progress == 0.0
+    for step in range(1, 5):
+        assert not button.update((5, 5), 2.0 + step * 0.2)
+    assert button.update((5, 5), 3.0)
+    assert not button.update((5, 5), 3.1)

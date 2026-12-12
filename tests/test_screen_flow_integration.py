@@ -16,7 +16,7 @@ def test_mouse_hover_starts_and_restarts_game(monkeypatch, tmp_path):
     states = []
     new_game = game.GameSession
     path = tmp_path / "highscore.json"
-    times = count(0, 500)
+    times = count(0, 100)
 
     def create_game(*args):
         """실제 GameSession을 만들고 교체 여부를 관찰할 수 있게 한다."""
@@ -36,7 +36,7 @@ def test_mouse_hover_starts_and_restarts_game(monkeypatch, tmp_path):
     monkeypatch.setattr(pygame.time, "get_ticks", lambda: next(times))
     monkeypatch.setattr(pygame.display, "flip", finish_first_game)
 
-    assert game.run(max_frames=7, mouse_input=True, score_path=str(path)) == 7
+    assert game.run(max_frames=24, mouse_input=True, score_path=str(path)) == 24
     assert len(states) == 2
     assert states[0].game_over
     assert (states[1].score, states[1].lives) == (0, 3)

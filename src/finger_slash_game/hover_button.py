@@ -4,25 +4,30 @@
 class HoverButton:
     """Trigger once per continuous stay inside a rectangular region."""
 
-    def __init__(self, bounds, duration=1.0):
+    def __init__(self, bounds, duration=1.0, *, max_gap=None):
         """Configure the button region and required hover time.
 
         Args:
             bounds: Region as (left, top, width, height).
             duration: Seconds of uninterrupted hover required to activate.
+            max_gap: Maximum seconds between samples, or None for no limit.
 
         Raises:
-            ValueError: If duration is not positive.
+            ValueError: If duration or a supplied max_gap is not positive.
         """
         if duration <= 0:
             raise ValueError("duration must be positive")
+        if max_gap is not None and max_gap <= 0:
+            raise ValueError("max_gap must be positive")
         self._bounds = bounds
         self._duration = duration
+        self._max_gap = max_gap
+        self._last_sample = None
         self._entered_at = None
         self.progress = 0.0
 
     def update(self, position, now):
-        """Update progress and return True only on activation.
+        """Update progress, restarting hover after a gap that exceeds max_gap.
 
         Args:
             position: Fingertip as (x, y), or None when input is missing.
@@ -31,6 +36,15 @@ class HoverButton:
         Returns:
             Whether the button activated during this update.
         """
+        if (
+            self._max_gap is not None
+            and self._last_sample is not None
+            and now - self._last_sample > self._max_gap
+        ):
+            self._entered_at = None
+            self.progress = 0.0
+        self._last_sample = now
+
         if position is None or not self._contains(position):
             self._entered_at = None
             self.progress = 0.0

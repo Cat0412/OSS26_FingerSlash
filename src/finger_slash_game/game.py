@@ -23,6 +23,7 @@ from finger_slash_game.render import draw_background, draw_hud, draw_objects, dr
 
 WIDTH, HEIGHT = 1280, 720
 FPS = 60
+MAX_HOVER_SAMPLE_GAP = 0.25  # 60 FPS에서 일시적 지연은 허용하되 긴 공백은 체류에 넣지 않는다.
 BUTTON = (WIDTH // 2 - 110, HEIGHT // 2, 220, 58)
 
 
@@ -88,7 +89,7 @@ def run(
         clock = pygame.time.Clock()
         font = pygame.font.Font(None, 36)
         flow = ScreenFlow(lambda: GameSession(WIDTH, HEIGHT, seed), load_high_score, save_high_score, score_path)
-        button = HoverButton(BUTTON)
+        button = HoverButton(BUTTON, max_gap=MAX_HOVER_SAMPLE_GAP)
         trail = FingertipTrail()
         frames = 0
         running = True
@@ -110,7 +111,7 @@ def run(
             activated = previous is not Screen.PLAYING and button.update(position, now)
             flow.update(activated)
             if flow.screen is not previous:
-                button = HoverButton(BUTTON)
+                button = HoverButton(BUTTON, max_gap=MAX_HOVER_SAMPLE_GAP)
                 trail.update(None)
             # 카메라 프레임이 아직 연결되지 않아 None(바탕색만). 손 입력(#5)에서 웹캠 RGB 프레임을 여기에 넘긴다
             draw_background(screen, None)
