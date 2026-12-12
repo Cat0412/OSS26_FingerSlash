@@ -58,7 +58,7 @@ def _draw_menu(surface, font, flow, progress):
 
 
 def run(
-    max_frames: int | None = None, *, mouse_input: bool = False, score_path: str = "highscore.json",
+    max_frames: int | None = None, *, mouse_input: bool = False, score_path: str | None = None,
     seed: int | None = None, position_input: PositionInput | None = None, fixed_dt: float | None = None,
 ) -> int:
     """게임 루프를 실행하고 그린 프레임 수를 돌려준다.
@@ -69,7 +69,7 @@ def run(
     Args:
         max_frames: 이만큼 프레임을 그린 뒤 멈춘다. None이면 창을 닫을 때까지 돈다.
         mouse_input: True면 왼쪽 버튼을 누른 위치를 입력으로 쓴다. 입력 위치는 항상 원으로 표시한다.
-        score_path: 최고 점수 JSON 파일 경로.
+        score_path: 최고 점수 JSON 파일 경로. None이면 사용자 데이터 폴더(high_score.default_score_path).
         seed: 새 GameSession의 발사 순서를 재현할 난수 시드.
         position_input: 테스트 등에서 주입할 입력. None이 아니면 거짓으로 평가되는 객체라도
             그대로 쓰고, mouse_input보다 우선한다.
