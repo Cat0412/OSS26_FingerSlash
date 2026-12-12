@@ -65,6 +65,9 @@ RESTART도 같은 방식입니다. 창을 닫으면 종료됩니다.
 
 손이 잡히지 않으면 손 전체가 화면 안에 있는지, 조명이 충분한지 확인하세요.
 
+최고 점수는 사용자 데이터 폴더(Windows `%LOCALAPPDATA%`, macOS `~/Library/Application Support`, Linux `~/.local/share`)의 `finger-slash-game/highscore.json`에 저장되며, 환경 변수 `FINGER_SLASH_DATA_DIR`로 폴더를 바꿀 수 있습니다.
+예전 버전이 실행 폴더에 남긴 기록은 처음 실행할 때 자동으로 옮겨집니다(원래 파일은 그대로 둡니다).
+
 ## 4. Dependencies
 
 | 패키지 | 최소 버전 | 용도 | 라이선스 |

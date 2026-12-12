@@ -4,6 +4,8 @@ from collections.abc import Callable
 from enum import Enum
 from typing import Generic, Protocol, TypeVar
 
+from finger_slash_game.high_score import default_score_path
+
 
 class Screen(Enum):
     """게임이 표시할 화면을 구분한다."""
@@ -38,9 +40,19 @@ class ScreenFlow(Generic[State]):
         new_game: Callable[[], State],
         load_high_score: Callable[[str], int],
         save_high_score: Callable[[int, str], bool],
-        score_path: str = "highscore.json",
+        score_path: str | None = None,
     ) -> None:
-        """최고 점수를 읽고 게임 생성 함수와 점수 처리 함수를 보관한다."""
+        """최고 점수를 읽고 게임 생성 함수와 점수 처리 함수를 보관한다.
+
+        Args:
+            new_game: 새 게임 상태를 만드는 함수.
+            load_high_score: 경로를 받아 저장된 최고 점수를 돌려주는 함수.
+            save_high_score: 점수와 경로를 받아 새 기록 저장 여부를 돌려주는 함수.
+            score_path: 최고 점수 파일 경로. None이면 사용자 데이터 폴더
+                (high_score.default_score_path)를 쓴다.
+        """
+        if score_path is None:
+            score_path = default_score_path()
         self.screen = Screen.START
         self.game: State | None = None
         self.high_score = load_high_score(score_path)
