@@ -2,6 +2,7 @@
 
 from pathlib import Path
 
+from finger_slash_game import high_score
 from finger_slash_game.high_score import load_high_score, save_high_score
 
 
@@ -24,11 +25,11 @@ def test_save_high_score_preserves_record_on_permission_error(monkeypatch, tmp_p
     existing = '{"score": 10}'
     path.write_text(existing, encoding="utf-8")
 
-    def deny_write(self, *args, **kwargs):
+    def deny_write(*args, **kwargs):
         """기존 파일을 갱신하려 할 때 쓰기 권한 오류를 흉내 낸다."""
         raise PermissionError("write denied")
 
-    monkeypatch.setattr(Path, "write_text", deny_write)
+    monkeypatch.setattr(high_score.tempfile, "mkstemp", deny_write)
 
     assert save_high_score(20, str(path)) is False
     assert path.read_text(encoding="utf-8") == existing
