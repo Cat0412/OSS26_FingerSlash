@@ -41,8 +41,9 @@ macOS/Linux에서는 `.\.venv\Scripts\python.exe` 대신 `.venv/bin/python`을 �
 
 ## 3. Quick start
 
-`play.bat`과 `play.sh`는 마우스 입력(`--input mouse`)을 켜고 게임을 시작합니다.
-뒤에 붙인 옵션은 그대로 전달됩니다. 예: `sh play.sh --max-frames 60`
+`play.bat`과 `play.sh`는 웹캠 손 입력으로 게임을 시작합니다.
+마우스로 하려면 `play.bat --input mouse` 또는 `sh play.sh --input mouse`를 실행합니다.
+뒤에 붙인 옵션은 그대로 전달됩니다. 예: `sh play.sh --input mouse --max-frames 60`
 
 직접 실행할 때는 다음 명령을 사용합니다.
 
@@ -98,7 +99,7 @@ TODO: 이미지 처리 패키지의 TestPyPI 연동과 배포 확인 후 설치 
 
 | 이름 | GitHub |
 | --- | --- |
-| 양희 | asimov-hy |
+| 양희 | Cat0412 |
 | 김민찬 | QuivyGM |
 | 하나근 | nageun-ha |
 | 유재준 | yj2trigger |
