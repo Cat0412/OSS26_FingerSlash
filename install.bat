@@ -27,6 +27,10 @@ if errorlevel 1 goto fail
 goto libcheck
 :zip
 rem ZIP has no .git, so the submodule commit is unknown: fetch the commit written in libs\FingerReader.commit
+if not exist "%LIB%.commit" (
+    echo libs\FingerReader.commit is missing. Download the full ZIP again.
+    goto fail
+)
 set /p PIN=<"%LIB%.commit"
 set "CUR="
 if exist "%LIB%\.git" for /f %%H in ('git -C libs/FingerReader rev-parse HEAD') do set "CUR=%%H"

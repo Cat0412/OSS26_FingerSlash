@@ -26,6 +26,10 @@ if [ -e .git ]; then
     git submodule update --init --recursive
 else
     # ZIP: .git이 없어 서브모듈 커밋을 알 수 없으므로 $LIB.commit에 적힌 커밋을 받는다
+    if [ ! -f "$LIB.commit" ]; then
+        echo "$LIB.commit is missing. Download the full ZIP again."
+        exit 1
+    fi
     PIN=$(cat "$LIB.commit")
     if [ ! -e "$LIB/.git" ] || [ "$(git -C "$LIB" rev-parse HEAD 2>/dev/null)" != "$PIN" ]; then
         rm -rf "$LIB" && git init -q "$LIB"
