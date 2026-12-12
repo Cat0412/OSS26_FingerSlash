@@ -5,6 +5,10 @@
 FingerSlash는 손끝으로 과일을 베는 것을 목표로 하는 Pygame 게임입니다.
 웹캠으로 검지 끝을 찾아([FingerReader](https://github.com/asimov-archive/OSS26_FingerReader_lib)) 과일을 벱니다. 웹캠이 없으면 마우스로도 할 수 있습니다.
 
+![시작 화면: START 버튼](docs/images/start.png)
+![플레이 화면: 과일과 손끝 궤적](docs/images/playing.png)
+![게임 오버 화면: 점수와 RESTART 버튼](docs/images/game-over.png)
+
 ## 2. Installation
 
 Python 3.10~3.13 (3.14 이상은 Pygame 설치 파일이 아직 없음)과 [Git](https://git-scm.com/)이 필요합니다(손 검출 라이브러리를 GitHub에서 설치). [저장소](https://github.com/asimov-archive/OSS26-FruitNinja_app)에서
@@ -77,12 +81,12 @@ Remove-Item Env:SDL_VIDEODRIVER, Env:SDL_AUDIODRIVER
 ## 6. Documentation
 
 - [팀 규칙](docs/team-rules.md)
-- [게임 설치·실행 문서 작업](https://github.com/asimov-archive/OSS26-FruitNinja_app/issues/14)
 
 ## 7. Release
 
-TODO: 이미지 처리 패키지의 TestPyPI 연동과 배포 확인 후 설치 옵션을 추가합니다.
-실제 플레이 장면 GIF는 게임 화면 연동 후 추가합니다.
+현재 버전은 0.1.0입니다(`pyproject.toml`).
+게임은 PyPI에 배포하지 않습니다. 2절처럼 저장소 소스를 받아 `install.sh` 또는 `install.bat`으로 설치합니다.
+손 검출 라이브러리 FingerReader(`finger-slash-oss26`)는 이때 GitHub에서 함께 설치됩니다.
 
 ## 8. Team
 
