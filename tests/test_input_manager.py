@@ -1,8 +1,9 @@
 """창이나 실제 마우스 없이 마우스 입력을 테스트한다."""
 
 import numpy as np
+import pytest
 
-from finger_slash_game.input_manager import HandInput, MouseInput
+from finger_slash_game.input_manager import CameraLostError, HandInput, MouseInput
 
 
 def test_pressed_button_returns_screen_position():
@@ -69,3 +70,31 @@ def test_hand_input_detects_once_per_frame_and_clamps():
     assert hand.get_position() == first
     assert det.calls == 1
     assert first == (99, 0)
+
+
+def test_hand_input_raises_when_frames_stop():
+    """첫 프레임이나 다음 프레임이 stall_timeout 안에 오지 않으면 CameraLostError인지 확인한다."""
+    now = [0.0]
+    stream, det = FakeStream(), FakeDetector(None)
+    hand = HandInput(stream, det, 100, 100, stall_timeout=3.0, clock=lambda: now[0])
+    now[0] = 2.9
+    assert hand.get_position() is None  # 아직 기다리는 중
+    stream.push(np.zeros((4, 4, 3), np.uint8))
+    hand.get_position()
+    now[0] = 5.8
+    assert hand.get_position() is None  # 마지막 프레임 뒤 2.9초
+    now[0] = 6.0
+    with pytest.raises(CameraLostError):
+        hand.get_position()
+
+
+def test_hand_input_wraps_capture_failure():
+    """스트림이 RuntimeError를 내면 CameraLostError로 바꿔 알리는지 확인한다."""
+    class BrokenStream:
+        @property
+        def frame_id(self):
+            raise RuntimeError("capture thread failed")
+
+    hand = HandInput(BrokenStream(), FakeDetector(None), 100, 100)
+    with pytest.raises(CameraLostError):
+        hand.get_position()
