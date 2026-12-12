@@ -26,4 +26,4 @@ jobs:
       - name: Run tests
         run: .venv/bin/python -m pytest -q
       - name: Launch with play.sh
-        run: sh play.sh --max-frames 30
+        run: sh play.sh --input mouse --max-frames 30       
