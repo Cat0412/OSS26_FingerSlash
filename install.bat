@@ -11,7 +11,8 @@ where git >nul 2>nul || (
 if /i "%~1"=="update-lib" (
     git submodule update --init --remote libs/FingerReader
     if errorlevel 1 goto fail
-    echo Library moved to its latest main. Commit the new libs/FingerReader pin through a PR.
+    git -C libs/FingerReader rev-parse HEAD> libs\FingerReader.commit
+    echo Library moved to its latest main. Commit the new libs/FingerReader and libs/FingerReader.commit through a PR.
     exit /b 0
 )
 if not exist ".git" goto zip
@@ -25,11 +26,14 @@ git submodule update --init --recursive
 if errorlevel 1 goto fail
 goto libcheck
 :zip
-if not exist "%LIB%\pyproject.toml" (
-    rmdir "%LIB%" 2>nul
-    git clone --depth 1 https://github.com/asimov-archive/OSS26_FingerReader_lib libs/FingerReader
-    if errorlevel 1 goto fail
-)
+rem ZIP has no .git, so the submodule commit is unknown: fetch the commit written in libs\FingerReader.commit
+set /p PIN=<"%LIB%.commit"
+set "CUR="
+if exist "%LIB%\.git" for /f %%H in ('git -C libs/FingerReader rev-parse HEAD') do set "CUR=%%H"
+if "%CUR%"=="%PIN%" goto libcheck
+if exist "%LIB%" rmdir /s /q "%LIB%"
+git init -q libs/FingerReader
+git -C libs/FingerReader fetch -q --depth 1 https://github.com/asimov-archive/OSS26_FingerReader_lib %PIN% && git -C libs/FingerReader checkout -q FETCH_HEAD || rmdir /s /q "%LIB%"
 :libcheck
 if not exist "%LIB%\pyproject.toml" (
     echo FingerReader library is missing in %LIB%. Check your network and Git, then run install.bat again.

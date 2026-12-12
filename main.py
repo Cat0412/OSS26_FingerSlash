@@ -4,7 +4,7 @@ import argparse
 import sys
 
 from finger_slash_game.game import HEIGHT, WIDTH, run
-from finger_slash_game.input_manager import HandInput
+from finger_slash_game.input_manager import CameraLostError, HandInput
 
 
 def main(argv=None):
@@ -32,7 +32,11 @@ def main(argv=None):
         print(f"웹캠을 열 수 없습니다: {error}\n마우스로 하려면 --input mouse로 실행하세요.", file=sys.stderr)
         return 1
     with stream, HandDetector(mode="video") as detector:
-        run(max_frames=args.max_frames, position_input=HandInput(stream, detector, WIDTH, HEIGHT))
+        try:
+            run(max_frames=args.max_frames, position_input=HandInput(stream, detector, WIDTH, HEIGHT))
+        except CameraLostError as error:  # run이 창을 닫은 뒤 안내하고 끝낸다
+            print(f"{error}. 웹캠 연결을 확인하세요.", file=sys.stderr)
+            return 1
     return 0
 
 
