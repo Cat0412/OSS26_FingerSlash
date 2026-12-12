@@ -1,4 +1,7 @@
-"""게임 루프의 메뉴 입력과 최고 점수 저장을 검증한다."""
+"""게임 루프의 메뉴 입력과 최고 점수 저장을 검증한다.
+
+game.GameSession과 마우스 입력을 바꿔 끼워 시작 → 게임 오버 → 저장 → 재시작 흐름을 확인한다.
+"""
 
 import json
 from itertools import count

@@ -1,4 +1,14 @@
-"""게임 루프 뼈대."""
+"""Pygame 창을 열고 메뉴·플레이·게임 오버 화면을 오가는 메인 게임 루프.
+
+구성:
+    WIDTH, HEIGHT, FPS, BUTTON: 창 크기, 목표 프레임률, 시작·재시작 버튼 영역.
+    _read_mouse_state(): MouseInput에 넘길 마우스 상태를 읽는다.
+    _draw_menu(): 시작·게임 오버 화면의 점수와 버튼을 그린다.
+    run(): 입력 → 궤적 → GameSession → ScreenFlow → render 순서로 매 프레임을 돈다.
+
+input_manager·fingertip_trail·hover_button·screen_flow·play_session·render·high_score를
+불러와 연결하며, main.py와 테스트(test_game_loop 등)가 run을 호출한다.
+"""
 
 import pygame
 
@@ -17,12 +27,23 @@ BUTTON = (WIDTH // 2 - 110, HEIGHT // 2, 220, 58)
 
 
 def _read_mouse_state() -> MouseState:
-    """왼쪽 버튼 상태와 현재 마우스 픽셀 좌표를 반환한다."""
+    """왼쪽 버튼 상태와 현재 마우스 픽셀 좌표를 반환한다.
+
+    Returns:
+        (왼쪽 버튼을 눌렀는지, (x, y)) 튜플.
+    """
     return pygame.mouse.get_pressed()[0], pygame.mouse.get_pos()
 
 
 def _draw_menu(surface, font, flow, progress):
-    """시작 또는 재시작 버튼과 현재 최고 점수를 표시한다."""
+    """시작 또는 재시작 버튼과 최고 점수(게임 오버면 이번 점수도)를 그린다.
+
+    Args:
+        surface: 그릴 대상 Surface.
+        font: 글자를 그릴 폰트.
+        flow: 현재 화면과 점수를 가진 ScreenFlow.
+        progress: 버튼 체류 진행률(0~1). 버튼을 이만큼 채운다.
+    """
     label = "START" if flow.screen is Screen.START else "RESTART"
     caption = f"Best: {flow.high_score}"
     if flow.screen is Screen.GAME_OVER:
@@ -46,7 +67,7 @@ def run(
 
     Args:
         max_frames: 이만큼 프레임을 그린 뒤 멈춘다. None이면 창을 닫을 때까지 돈다.
-        mouse_input: True면 왼쪽 버튼을 누른 위치를 입력으로 쓰고 그 위치를 표시한다.
+        mouse_input: True면 왼쪽 버튼을 누른 위치를 입력으로 쓴다. 입력 위치는 항상 원으로 표시한다.
         score_path: 최고 점수 JSON 파일 경로.
         seed: 새 GameSession의 발사 순서를 재현할 난수 시드.
         position_input: 테스트 등에서 주입할 입력. 주면 mouse_input보다 우선한다.
@@ -54,7 +75,7 @@ def run(
     Returns:
         그린 프레임 수.
     Raises:
-        없음.
+        pygame.error: 창을 만들 수 없을 때(예: 디스플레이가 없는 환경).
     Examples:
         >>> run(max_frames=1, fixed_dt=1 / FPS)  # doctest: +SKIP
         1

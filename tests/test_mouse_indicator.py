@@ -1,4 +1,7 @@
-"""실제 Pygame 표면에서 마우스 위치 표시를 확인한다."""
+"""실제 Pygame 표면에서 마우스 위치 표시를 확인한다.
+
+game.run을 마우스 입력으로 2프레임 돌리고, 버튼을 떼면 표시가 render.BASE_COLOR 배경으로 바뀌는지 본다.
+"""
 
 import pygame
 
