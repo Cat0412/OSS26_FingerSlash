@@ -70,7 +70,8 @@ def run(
         mouse_input: True면 왼쪽 버튼을 누른 위치를 입력으로 쓴다. 입력 위치는 항상 원으로 표시한다.
         score_path: 최고 점수 JSON 파일 경로.
         seed: 새 GameSession의 발사 순서를 재현할 난수 시드.
-        position_input: 테스트 등에서 주입할 입력. 주면 mouse_input보다 우선한다.
+        position_input: 테스트 등에서 주입할 입력. None이 아니면 거짓으로 평가되는 객체라도
+            그대로 쓰고, mouse_input보다 우선한다.
         fixed_dt: 주면 실제 시간 대신 매 프레임 이 값(초)을 dt로 쓰고 기다리지 않는다 (테스트용).
     Returns:
         그린 프레임 수.
@@ -91,7 +92,9 @@ def run(
         trail = FingertipTrail()
         frames = 0
         running = True
-        source = position_input or (MouseInput(_read_mouse_state) if mouse_input else None)
+        source = position_input if position_input is not None else (
+            MouseInput(_read_mouse_state) if mouse_input else None
+        )
         while running and (max_frames is None or frames < max_frames):
             for event in pygame.event.get():
                 if event.type == pygame.QUIT:
@@ -109,6 +112,7 @@ def run(
             if flow.screen is not previous:
                 button = HoverButton(BUTTON)
                 trail.update(None)
+            # 카메라 프레임이 아직 연결되지 않아 None(바탕색만). 손 입력(#5)에서 웹캠 RGB 프레임을 여기에 넘긴다
             draw_background(screen, None)
             if flow.screen is Screen.PLAYING:
                 draw_objects(screen, flow.game.active)
