@@ -2,12 +2,14 @@
 
 import pygame
 
-from finger_slash_game.game_rules import GameRules
+from finger_slash_game.fingertip_trail import FingertipTrail
 from finger_slash_game.high_score import load_high_score, save_high_score
 from finger_slash_game.hover_button import HoverButton
 from finger_slash_game.screen_flow import Screen, ScreenFlow
 
 from finger_slash_game.input_manager import MouseInput, MouseState, PositionInput
+from finger_slash_game.play_session import GameSession
+from finger_slash_game.render import draw_background, draw_hud, draw_objects, draw_trail
 
 WIDTH, HEIGHT = 1280, 720
 FPS = 60
@@ -33,12 +35,29 @@ def _draw_menu(surface, font, flow, progress):
     surface.blit(text, text.get_rect(center=pygame.Rect(BUTTON).center))
 
 
-def run(max_frames=None, *, mouse_input=False, score_path="highscore.json"):
+def run(
+    max_frames: int | None = None, *, mouse_input: bool = False, score_path: str = "highscore.json",
+    seed: int | None = None, position_input: PositionInput | None = None, fixed_dt: float | None = None,
+) -> int:
     """게임 루프를 실행하고 그린 프레임 수를 돌려준다.
 
-    max_frames가 None이면 창을 닫을 때까지 돈다. 정수면 그만큼
-    프레임을 그린 뒤 멈춘다 (테스트·CI용).
-    mouse_input이 True면 왼쪽 버튼을 누른 위치에 입력 표시를 그린다.
+    PLAYING 화면에서는 매 프레임 입력 → 궤적 → GameSession.update → 화면 전환 → 그리기
+    순서로 진행한다. 베기 판정에는 원래 좌표만 쓰고, 부드럽게 한 궤적은 그리기에만 쓴다.
+
+    Args:
+        max_frames: 이만큼 프레임을 그린 뒤 멈춘다. None이면 창을 닫을 때까지 돈다.
+        mouse_input: True면 왼쪽 버튼을 누른 위치를 입력으로 쓰고 그 위치를 표시한다.
+        score_path: 최고 점수 JSON 파일 경로.
+        seed: 새 GameSession의 발사 순서를 재현할 난수 시드.
+        position_input: 테스트 등에서 주입할 입력. 주면 mouse_input보다 우선한다.
+        fixed_dt: 주면 실제 시간 대신 매 프레임 이 값(초)을 dt로 쓰고 기다리지 않는다 (테스트용).
+    Returns:
+        그린 프레임 수.
+    Raises:
+        없음.
+    Examples:
+        >>> run(max_frames=1, fixed_dt=1 / FPS)  # doctest: +SKIP
+        1
     """
     pygame.init()
     try:
@@ -46,30 +65,39 @@ def run(max_frames=None, *, mouse_input=False, score_path="highscore.json"):
         pygame.display.set_caption("FingerSlash")
         clock = pygame.time.Clock()
         font = pygame.font.Font(None, 36)
-        flow = ScreenFlow(GameRules, load_high_score, save_high_score, score_path)
+        flow = ScreenFlow(lambda: GameSession(WIDTH, HEIGHT, seed), load_high_score, save_high_score, score_path)
         button = HoverButton(BUTTON)
+        trail = FingertipTrail()
         frames = 0
         running = True
-        mouse: PositionInput | None = MouseInput(_read_mouse_state) if mouse_input else None
+        source = position_input or (MouseInput(_read_mouse_state) if mouse_input else None)
         while running and (max_frames is None or frames < max_frames):
             for event in pygame.event.get():
                 if event.type == pygame.QUIT:
                     running = False
-            screen.fill((0, 0, 0))
-            position = mouse.get_position() if mouse is not None else None
+            dt = clock.tick(FPS) / 1000 if fixed_dt is None else fixed_dt
+            now = pygame.time.get_ticks() / 1000 if fixed_dt is None else frames * fixed_dt
+            position = source.get_position() if source is not None else None
+            trail.update(position)  # None이면 궤적과 이전 위치를 함께 지운다
+            raw = trail.raw_positions()
             previous = flow.screen
-            activated = previous is not Screen.PLAYING and button.update(
-                position, pygame.time.get_ticks() / 1000
-            )
+            if previous is Screen.PLAYING:
+                flow.game.update(dt, raw[-2] if len(raw) >= 2 else None, position)
+            activated = previous is not Screen.PLAYING and button.update(position, now)
             flow.update(activated)
             if flow.screen is not previous:
                 button = HoverButton(BUTTON)
-            if flow.screen is not Screen.PLAYING:
+                trail.update(None)
+            draw_background(screen, None)
+            if flow.screen is Screen.PLAYING:
+                draw_objects(screen, flow.game.active)
+                draw_trail(screen, trail)
+                draw_hud(screen, font, flow.game, flow.high_score)
+            else:
                 _draw_menu(screen, font, flow, button.progress)
             if position is not None:
                 pygame.draw.circle(screen, (45, 212, 191), position, 6)
             pygame.display.flip()
-            clock.tick(FPS)
             frames += 1
         return frames
     finally:
