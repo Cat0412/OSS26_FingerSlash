@@ -9,7 +9,17 @@ FingerSlash는 손끝으로 과일을 베는 것을 목표로 하는 Pygame 게�
 ## 2. Installation
 
 Python 3.10 이상이 필요합니다. [저장소](https://github.com/asimov-archive/OSS26-FruitNinja_app)에서
-**Code → Download ZIP**으로 소스를 받아 압축을 풀고, `main.py`가 있는 폴더에서 실행하세요.
+**Code → Download ZIP**으로 소스를 받아 압축을 풀고, `main.py`가 있는 폴더에서 아래 스크립트를 실행하세요.
+
+| OS | 설치 | 실행 |
+| --- | --- | --- |
+| Windows | `install.bat` 더블클릭 | `play.bat` 더블클릭 |
+| macOS/Linux | `sh install.sh` | `sh play.sh` |
+
+설치 스크립트는 `.venv` 가상환경을 만들고 게임을 설치합니다. 다시 실행해도 됩니다.
+테스트 도구까지 설치하려면 `install.bat dev` 또는 `sh install.sh dev`를 사용합니다.
+
+스크립트 대신 직접 설치할 수도 있습니다.
 
 ```powershell
 python -m venv .venv
@@ -21,12 +31,16 @@ macOS/Linux에서는 `.\.venv\Scripts\python.exe` 대신 `.venv/bin/python`을 �
 
 ## 3. Quick start
 
+`play.bat`과 `play.sh`는 마우스 입력(`--input mouse`)을 켜고 게임을 시작합니다.
+뒤에 붙인 옵션은 그대로 전달됩니다. 예: `sh play.sh --max-frames 60`
+
+직접 실행할 때는 다음 명령을 사용합니다.
+
 ```powershell
-.\.venv\Scripts\python.exe main.py
 .\.venv\Scripts\python.exe main.py --input mouse
 ```
 
-첫 명령은 기본 시작 화면을 엽니다. 마우스로 조작하려면 두 번째 명령을 사용하세요.
+`--input mouse` 없이 실행하면 웹캠이 연결되기 전까지 입력이 없어 START를 누를 수 없습니다.
 왼쪽 버튼을 누른 채 START 위에 1초 동안 머무르면 시작 화면이 넘어갑니다.
 RESTART가 표시될 때도 같은 방식으로 누릅니다. 창을 닫으면 종료됩니다.
 

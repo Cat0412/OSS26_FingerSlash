@@ -1,0 +1,3 @@
+# cmd는 CRLF 줄바꿈 .bat만, sh는 LF 줄바꿈 .sh만 제대로 실행하므로 OS와 상관없이 고정한다
+*.bat text eol=crlf
+*.sh text eol=lf
