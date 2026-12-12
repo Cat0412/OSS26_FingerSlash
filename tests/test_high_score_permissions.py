@@ -32,3 +32,18 @@ def test_save_high_score_preserves_record_on_permission_error(monkeypatch, tmp_p
 
     assert save_high_score(20, str(path)) is False
     assert path.read_text(encoding="utf-8") == existing
+
+
+def test_save_high_score_with_missing_parent(tmp_path):
+    """상위 폴더가 없으면 저장 실패를 반환한다."""
+    path = tmp_path / "missing" / "highscore.json"
+
+    assert save_high_score(20, str(path)) is False
+    assert not path.exists()
+
+
+def test_high_score_path_is_directory(tmp_path):
+    """폴더를 점수 파일로 넘겨도 기본값과 저장 실패를 반환한다."""
+    assert load_high_score(str(tmp_path)) == 0
+    assert save_high_score(20, str(tmp_path)) is False
+    assert tmp_path.is_dir()
