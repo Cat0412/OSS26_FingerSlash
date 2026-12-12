@@ -3,7 +3,7 @@ from random import Random
 
 import pytest
 
-from finger_slash_game.fruit_physics import Projectile, launch, launches
+from finger_slash_game.fruit_physics import FRUIT_RADII, RADIUS, Projectile, launch, launches
 
 
 @pytest.mark.parametrize("dt, steps", [(0.5, 1), (0.01, 50)])
@@ -28,9 +28,10 @@ def test_seeded_launches():
         assert len({getattr(obj, field) for obj in first}) > 1
 
 
-@pytest.mark.parametrize("y, vy, fallen", [(741, -1, False), (741, 0, False),
-                                          (740, 1, False), (741, 1, True)])
-def test_fall_boundary(y, vy, fallen):
+@pytest.mark.parametrize("dy, vy, fallen", [(1, -1, False), (1, 0, False),
+                                           (0, 1, False), (1, 1, True)])
+def test_fall_boundary(dy, vy, fallen):
+    y = 720 + RADIUS + dy
     assert Projectile(10, y, 0, vy, "fruit").has_fallen(720) is fallen
 
 
@@ -60,3 +61,16 @@ def test_launch_bomb_chance_and_speed():
 def test_launch_rejects_bad_values(speed, bomb_chance):
     with pytest.raises(ValueError):
         launch(Random(7), 1280, 720, speed, bomb_chance)
+
+
+def test_fruit_radius_matches_its_type_and_apple_is_smallest():
+    rng = Random(3)
+    fruits = [launch(rng, 1280, 720, bomb_chance=0) for _ in range(60)]
+    assert {f.fruit for f in fruits} == set(FRUIT_RADII)
+    assert all(f.radius == FRUIT_RADII[f.fruit] and f.y == 720 + f.radius for f in fruits)
+    assert FRUIT_RADII["apple"] == 40 < FRUIT_RADII["orange"] < FRUIT_RADII["watermelon"]
+
+
+def test_bomb_keeps_default_radius():
+    bomb = launch(Random(3), 1280, 720, bomb_chance=1)
+    assert (bomb.kind, bomb.fruit, bomb.radius) == ("bomb", None, RADIUS)

@@ -1,6 +1,6 @@
 import pytest
 
-from finger_slash_game.fruit_physics import Projectile
+from finger_slash_game.fruit_physics import RADIUS, Projectile
 from finger_slash_game.play_session import MIN_SLICE_SPEED, SPAWN_INTERVAL, GameSession
 
 SWIPE = ((540, 360), (740, 360))  # (640, 360)을 지나는 이동
@@ -32,7 +32,7 @@ def test_slice_fruit_needs_both_positions(previous, current):
 
 def test_fallen_fruit_costs_a_life_and_is_removed():
     game = GameSession()
-    game.active.append(Projectile(640, 720 + 21, 0, 100, "fruit"))
+    game.active.append(Projectile(640, 720 + RADIUS + 1, 0, 100, "fruit"))
     game.update(0.01, None, None)
     assert (game.lives, game.active) == (2, [])
 
