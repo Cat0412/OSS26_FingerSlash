@@ -81,12 +81,3 @@ def test_restart_replaces_game_once():
     assert flow.game is restarted
     assert not flow.new_record
     assert new_game.call_count == 1
-
-
-def test_default_score_path_uses_user_data_dir(isolated_data_dir):
-    """경로 없이 만들면 실행 폴더가 아니라 사용자 데이터 폴더의 파일을 읽는지 확인한다."""
-    load = Mock(return_value=0)
-
-    ScreenFlow(Mock(), load, Mock())
-
-    load.assert_called_once_with(str(isolated_data_dir / "highscore.json"))

@@ -13,7 +13,7 @@ input_manager·fingertip_trail·hover_button·screen_flow·play_session·render�
 import pygame
 
 from finger_slash_game.fingertip_trail import FingertipTrail
-from finger_slash_game.high_score import default_score_path, load_high_score, save_high_score
+from finger_slash_game.high_score import load_high_score, save_high_score
 from finger_slash_game.hover_button import HoverButton
 from finger_slash_game.screen_flow import Screen, ScreenFlow
 
@@ -58,7 +58,7 @@ def _draw_menu(surface, font, flow, progress):
 
 
 def run(
-    max_frames: int | None = None, *, mouse_input: bool = False, score_path: str | None = None,
+    max_frames: int | None = None, *, mouse_input: bool = False, score_path: str = "highscore.json",
     seed: int | None = None, position_input: PositionInput | None = None, fixed_dt: float | None = None,
 ) -> int:
     """게임 루프를 실행하고 그린 프레임 수를 돌려준다.
@@ -69,7 +69,7 @@ def run(
     Args:
         max_frames: 이만큼 프레임을 그린 뒤 멈춘다. None이면 창을 닫을 때까지 돈다.
         mouse_input: True면 왼쪽 버튼을 누른 위치를 입력으로 쓴다. 입력 위치는 항상 원으로 표시한다.
-        score_path: 최고 점수 JSON 파일 경로. None이면 사용자 데이터 폴더(high_score.default_score_path)에 둔다.
+        score_path: 최고 점수 JSON 파일 경로.
         seed: 새 GameSession의 발사 순서를 재현할 난수 시드.
         position_input: 테스트 등에서 주입할 입력. None이 아니면 거짓으로 평가되는 객체라도
             그대로 쓰고, mouse_input보다 우선한다.
@@ -82,8 +82,6 @@ def run(
         >>> run(max_frames=1, fixed_dt=1 / FPS)  # doctest: +SKIP
         1
     """
-    if score_path is None:
-        score_path = default_score_path()
     pygame.init()
     try:
         screen = pygame.display.set_mode((WIDTH, HEIGHT))
