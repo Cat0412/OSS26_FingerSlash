@@ -7,23 +7,33 @@ FingerSlash는 손끝으로 과일을 베는 것을 목표로 하는 Pygame 게�
 
 ## 2. Installation
 
-Python 3.10~3.13 (3.14 이상은 Pygame 설치 파일이 아직 없음)과 [Git](https://git-scm.com/)이 필요합니다(손 검출 라이브러리를 GitHub에서 설치). [저장소](https://github.com/asimov-archive/OSS26-FruitNinja_app)에서
-**Code → Download ZIP**으로 소스를 받아 압축을 풀고, `main.py`가 있는 폴더에서 아래 스크립트를 실행하세요.
+Python 3.10~3.13 (3.14 이상은 Pygame 설치 파일이 아직 없음)과 [Git](https://git-scm.com/)이 필요합니다.
+손 검출 라이브러리는 `libs/FingerReader`에 git 서브모듈로 들어 있어 함께 받습니다.
+
+```powershell
+git clone --recurse-submodules https://github.com/asimov-archive/OSS26-FruitNinja_app
+```
+
+받은 폴더(`main.py`가 있는 곳)에서 아래 스크립트를 실행하세요.
 
 | OS | 설치 | 실행 |
 | --- | --- | --- |
 | Windows | `install.bat` 더블클릭 | `play.bat` 더블클릭 |
 | macOS/Linux | `sh install.sh` | `sh play.sh` |
 
-설치 스크립트는 `.venv` 가상환경을 만들고 게임을 설치합니다. 다시 실행해도 됩니다.
+설치 스크립트는 `.venv` 가상환경을 만들고 라이브러리와 게임을 설치합니다.
+다시 실행하면 `git pull`로 게임을 최신으로 받고, 게임이 고정해 둔 커밋으로 라이브러리를 맞춘 뒤 다시 설치합니다.
+**Code → Download ZIP**으로 받아도 되지만 Git은 필요합니다(설치 스크립트가 라이브러리를 `libs/FingerReader`에 받음).
+라이브러리를 최신 main으로 올리려면 `install.bat update-lib` 또는 `sh install.sh update-lib` 후 바뀐 `libs/FingerReader`를 PR로 올립니다.
 테스트 도구까지 설치하려면 `install.bat dev` 또는 `sh install.sh dev`를 사용합니다.
 버전을 고르려면 `set PYTHON=C:\경로\python.exe` 후 `install.bat`, 또는 `PYTHON=/경로/python3 sh install.sh`를 실행합니다.
 
 스크립트 대신 직접 설치할 수도 있습니다.
 
 ```powershell
+git submodule update --init --recursive
 python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -e ".[test]"
+.\.venv\Scripts\python.exe -m pip install -e libs/FingerReader -e ".[test]"
 ```
 
 macOS/Linux에서는 `.\.venv\Scripts\python.exe` 대신 `.venv/bin/python`을 사용합니다.
@@ -56,7 +66,7 @@ RESTART도 같은 방식입니다. 창을 닫으면 종료됩니다.
 | --- | --- | --- | --- |
 | Pygame | 2.5 | 창, 그래픽, 마우스 입력 | LGPL 2.1 |
 | NumPy | 1.24 | 좌표와 베기 판정 계산 | BSD 3-Clause |
-| finger-slash-oss26 | 0.1.0 | 웹캠 프레임·손 랜드마크 검출 (MediaPipe·OpenCV 포함) | MIT, Apache-2.0 |
+| finger-slash-oss26 | 0.1.0 | 웹캠 프레임·손 랜드마크 검출 (MediaPipe·OpenCV 포함). `libs/FingerReader` 서브모듈 | MIT, Apache-2.0 |
 | pytest | 8 | 선택 설치 `[test]` | MIT |
 
 ## 5. Tests
