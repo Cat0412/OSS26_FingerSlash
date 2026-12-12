@@ -3,12 +3,11 @@
 ## 1. What it does
 
 FingerSlash는 손끝으로 과일을 베는 것을 목표로 하는 Pygame 게임입니다.
-현재 버전에서는 마우스 입력으로 시작 화면과 입력 표시를 확인할 수 있습니다.
-웹캠 입력과 실제 과일 베기를 게임 화면에 연결하는 작업은 진행 중입니다.
+웹캠으로 검지 끝을 찾아([FingerReader](https://github.com/asimov-archive/OSS26_FingerReader_lib)) 과일을 벱니다. 웹캠이 없으면 마우스로도 할 수 있습니다.
 
 ## 2. Installation
 
-Python 3.10~3.13 (3.14 이상은 Pygame 설치 파일이 아직 없음)이 필요합니다. [저장소](https://github.com/asimov-archive/OSS26-FruitNinja_app)에서
+Python 3.10~3.13 (3.14 이상은 Pygame 설치 파일이 아직 없음)과 [Git](https://git-scm.com/)이 필요합니다(손 검출 라이브러리를 GitHub에서 설치). [저장소](https://github.com/asimov-archive/OSS26-FruitNinja_app)에서
 **Code → Download ZIP**으로 소스를 받아 압축을 풀고, `main.py`가 있는 폴더에서 아래 스크립트를 실행하세요.
 
 | OS | 설치 | 실행 |
@@ -41,15 +40,15 @@ macOS/Linux에서는 `.\.venv\Scripts\python.exe` 대신 `.venv/bin/python`을 �
 .\.venv\Scripts\python.exe main.py --input mouse
 ```
 
-`--input mouse` 없이 실행하면 웹캠이 연결되기 전까지 입력이 없어 START를 누를 수 없습니다.
-왼쪽 버튼을 누른 채 START 위에 1초 동안 머무르면 시작 화면이 넘어갑니다.
-RESTART가 표시될 때도 같은 방식으로 누릅니다. 창을 닫으면 종료됩니다.
+`--input mouse` 없이 실행하면 웹캠 검지 끝으로 조작합니다. 웹캠을 열 수 없으면 안내를 출력하고 종료합니다.
+검지 끝(마우스는 왼쪽 버튼을 누른 채)을 START 위에 1초 동안 머무르면 시작하고, 손을 빠르게 휘둘러 과일을 벱니다.
+RESTART도 같은 방식입니다. 창을 닫으면 종료됩니다.
 
-- `--input mouse`: 마우스 입력을 켭니다.
+- `--input hand|mouse`: 입력 방식을 고릅니다(기본값 `hand`).
 - `--max-frames N`: N프레임 뒤 자동 종료합니다.
 - `--help`: 실행 옵션을 표시합니다.
 
-TODO: 웹캠 연결 후 손 인식 문제 해결 방법과 손을 빠르게 움직여 베는 조작법을 추가합니다.
+손이 잡히지 않으면 손 전체가 화면 안에 있는지, 조명이 충분한지 확인하세요.
 
 ## 4. Dependencies
 
@@ -57,6 +56,7 @@ TODO: 웹캠 연결 후 손 인식 문제 해결 방법과 손을 빠르게 움�
 | --- | --- | --- | --- |
 | Pygame | 2.5 | 창, 그래픽, 마우스 입력 | LGPL 2.1 |
 | NumPy | 1.24 | 좌표와 베기 판정 계산 | BSD 3-Clause |
+| finger-slash-oss26 | 0.1.0 | 웹캠 프레임·손 랜드마크 검출 (MediaPipe·OpenCV 포함) | MIT, Apache-2.0 |
 | pytest | 8 | 선택 설치 `[test]` | MIT |
 
 ## 5. Tests

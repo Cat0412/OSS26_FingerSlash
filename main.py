@@ -1,8 +1,10 @@
-"""게임 실행 진입점: python main.py [--input mouse] [--max-frames N]"""
+"""게임 실행 진입점: python main.py [--input hand|mouse] [--max-frames N]"""
 
 import argparse
+import sys
 
-from finger_slash_game.game import run
+from finger_slash_game.game import HEIGHT, WIDTH, run
+from finger_slash_game.input_manager import HandInput
 
 
 def main(argv=None):
@@ -13,11 +15,26 @@ def main(argv=None):
         help="N 프레임 뒤 자동 종료 (CI·테스트용)",
     )
     parser.add_argument(
-        "--input", choices=("mouse",), help="왼쪽 마우스 버튼으로 조작",
+        "--input", choices=("hand", "mouse"), default="hand",
+        help="hand: 웹캠 검지 끝으로 조작(기본값), mouse: 왼쪽 마우스 버튼으로 조작",
     )
     args = parser.parse_args(argv)
-    run(max_frames=args.max_frames, mouse_input=args.input == "mouse")
+    if args.input == "mouse":
+        run(max_frames=args.max_frames, mouse_input=True)
+        return 0
+    # 손 입력일 때만 불러와 마우스 실행·테스트는 MediaPipe 로딩을 기다리지 않는다
+    from fruit_ninja import HandDetector, WebcamStream
+
+    stream = WebcamStream()
+    try:
+        stream.start()
+    except RuntimeError as error:  # 카메라를 열 수 없을 때
+        print(f"웹캠을 열 수 없습니다: {error}\n마우스로 하려면 --input mouse로 실행하세요.", file=sys.stderr)
+        return 1
+    with stream, HandDetector(mode="video") as detector:
+        run(max_frames=args.max_frames, position_input=HandInput(stream, detector, WIDTH, HEIGHT))
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
