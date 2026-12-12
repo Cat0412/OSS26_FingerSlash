@@ -23,8 +23,8 @@ git clone --recurse-submodules https://github.com/asimov-archive/OSS26-FruitNinj
 
 설치 스크립트는 `.venv` 가상환경을 만들고 라이브러리와 게임을 설치합니다.
 다시 실행하면 `git pull`로 게임을 최신으로 받고, 게임이 고정해 둔 커밋으로 라이브러리를 맞춘 뒤 다시 설치합니다.
-**Code → Download ZIP**으로 받아도 되지만 Git은 필요합니다(설치 스크립트가 라이브러리를 `libs/FingerReader`에 받음).
-라이브러리를 최신 main으로 올리려면 `install.bat update-lib` 또는 `sh install.sh update-lib` 후 바뀐 `libs/FingerReader`를 PR로 올립니다.
+**Code → Download ZIP**으로 받아도 되지만 Git은 필요합니다(설치 스크립트가 `libs/FingerReader.commit`에 적힌 라이브러리 커밋을 `libs/FingerReader`에 받음).
+라이브러리를 최신 main으로 올리려면 `install.bat update-lib` 또는 `sh install.sh update-lib` 후 바뀐 `libs/FingerReader`와 `libs/FingerReader.commit`을 PR로 올립니다.
 테스트 도구까지 설치하려면 `install.bat dev` 또는 `sh install.sh dev`를 사용합니다.
 버전을 고르려면 `set PYTHON=C:\경로\python.exe` 후 `install.bat`, 또는 `PYTHON=/경로/python3 sh install.sh`를 실행합니다.
 

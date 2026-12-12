@@ -11,7 +11,8 @@ if ! command -v git >/dev/null 2>&1; then
 fi
 if [ "$1" = update-lib ]; then
     git submodule update --init --remote "$LIB"
-    echo "Library moved to its latest main. Commit the new $LIB pin through a PR."
+    git -C "$LIB" rev-parse HEAD > "$LIB.commit"
+    echo "Library moved to its latest main. Commit the new $LIB and $LIB.commit through a PR."
     exit 0
 fi
 if [ -e .git ]; then
@@ -23,9 +24,14 @@ if [ -e .git ]; then
     fi
     git submodule sync --recursive
     git submodule update --init --recursive
-elif [ ! -f "$LIB/pyproject.toml" ]; then
-    rmdir "$LIB" 2>/dev/null || true
-    git clone --depth 1 https://github.com/asimov-archive/OSS26_FingerReader_lib "$LIB" || true
+else
+    # ZIP: .git이 없어 서브모듈 커밋을 알 수 없으므로 $LIB.commit에 적힌 커밋을 받는다
+    PIN=$(cat "$LIB.commit")
+    if [ ! -e "$LIB/.git" ] || [ "$(git -C "$LIB" rev-parse HEAD 2>/dev/null)" != "$PIN" ]; then
+        rm -rf "$LIB" && git init -q "$LIB"
+        if ! git -C "$LIB" fetch -q --depth 1 https://github.com/asimov-archive/OSS26_FingerReader_lib "$PIN" \
+            || ! git -C "$LIB" checkout -q FETCH_HEAD; then rm -rf "$LIB"; fi
+    fi
 fi
 if [ ! -f "$LIB/pyproject.toml" ]; then
     echo "FingerReader library is missing in $LIB. Check your network and Git, then run install.sh again."
