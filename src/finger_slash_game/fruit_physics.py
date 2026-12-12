@@ -4,7 +4,8 @@ from dataclasses import dataclass
 from random import Random
 
 GRAVITY = 1000  # px/s²
-RADIUS = 20  # px
+RADIUS = 40  # px, 폭탄과 종류를 정하지 않은 물체의 반지름
+FRUIT_RADII = {"apple": 40, "orange": 50, "watermelon": 60}  # px, 과일 종류별 반지름
 
 @dataclass(eq=False)
 class Projectile:
@@ -17,6 +18,7 @@ class Projectile:
     kind: str
     radius: float = RADIUS
     sliced: bool = False
+    fruit: str | None = None  # 과일 종류(FRUIT_RADII의 키). 폭탄이면 None
 
     def update(self, dt: float) -> None:
         """초기 속도와 중력 1000 px/s²로 위치와 속도를 갱신한다.
@@ -47,7 +49,7 @@ class Projectile:
         Raises:
             없음.
         Examples:
-            >>> Projectile(10, 741, 0, 1, "fruit").has_fallen(720)
+            >>> Projectile(10, 761, 0, 1, "fruit").has_fallen(720)
             True
         """
         return not self.sliced and self.vy > 0 and self.y - self.radius > height
@@ -94,13 +96,14 @@ def launch(
     """
     if not (speed > 0 and 0 <= bomb_chance <= 1):
         raise ValueError(f"need speed > 0 and 0 <= bomb_chance <= 1, got {speed=}, {bomb_chance=}")
-    return Projectile(
-        x=rng.uniform(0, width),
-        y=height + RADIUS,
-        vx=rng.uniform(-180, 180) * speed,
-        vy=rng.uniform(-750, -500) * speed,
-        kind="bomb" if rng.random() < bomb_chance else "fruit",
-    )
+    x = rng.uniform(0, width)
+    vx = rng.uniform(-180, 180) * speed
+    vy = rng.uniform(-750, -500) * speed
+    if rng.random() < bomb_chance:
+        return Projectile(x, height + RADIUS, vx, vy, "bomb")
+    fruit = rng.choice(sorted(FRUIT_RADII))
+    radius = FRUIT_RADII[fruit]
+    return Projectile(x, height + radius, vx, vy, "fruit", radius, fruit=fruit)
 
 
 def launches(width: int, height: int, seed: int | None = None):

@@ -47,19 +47,20 @@ def _sprite(kind: str, radius: int) -> pygame.Surface:
 def draw_objects(surface: pygame.Surface, objects) -> None:
     """물체마다 placeholder_art 그림을 중심 (x, y)에 맞춰 그린다.
 
-    과일 종류는 Projectile에 없으므로 발사 후 바뀌지 않는 int(abs(vx)) % 3으로
-    고른다. 날아가는 동안 그림이 바뀌지 않고, 같은 시드면 같은 그림이 나온다.
+    과일 종류는 obj.fruit를 쓴다. fruit가 없는 물체는 발사 후 바뀌지 않는
+    int(abs(vx)) % 3으로 고른다.
 
     Args:
         surface: 그릴 대상.
-        objects: x, y, vx, kind("fruit"/"bomb"), radius 속성을 가진 물체 목록.
+        objects: x, y, vx, kind("fruit"/"bomb"), radius 속성(선택: fruit)을 가진 물체 목록.
     Returns:
         None.
     Raises:
         ValueError: 반올림한 radius가 양의 정수가 아닐 때.
     """
     for obj in objects:
-        kind = "bomb" if obj.kind == "bomb" else FRUIT_KINDS[int(abs(obj.vx)) % len(FRUIT_KINDS)]
+        fruit = getattr(obj, "fruit", None) or FRUIT_KINDS[int(abs(obj.vx)) % len(FRUIT_KINDS)]
+        kind = "bomb" if obj.kind == "bomb" else fruit
         sprite = _sprite(kind, round(obj.radius))
         surface.blit(sprite, sprite.get_rect(center=(round(obj.x), round(obj.y))))
 
