@@ -11,13 +11,13 @@ from finger_slash_game import game
 def test_mouse_hover_starts_and_restarts_game(monkeypatch, tmp_path):
     """1초 체류로 시작하고 종료 시 저장한 뒤 새 상태를 만든다."""
     states = []
-    new_game = game.GameRules
+    new_game = game.GameSession
     path = tmp_path / "highscore.json"
     times = count(0, 500)
 
-    def create_game():
-        """실제 규칙 상태를 만들고 교체 여부를 관찰할 수 있게 한다."""
-        state = new_game()
+    def create_game(*args):
+        """실제 GameSession을 만들고 교체 여부를 관찰할 수 있게 한다."""
+        state = new_game(*args)
         states.append(state)
         return state
 
@@ -28,7 +28,7 @@ def test_mouse_hover_starts_and_restarts_game(monkeypatch, tmp_path):
             for _ in range(3):
                 states[0].apply("fruit", sliced=False, now=1)
 
-    monkeypatch.setattr(game, "GameRules", create_game)
+    monkeypatch.setattr(game, "GameSession", create_game)
     monkeypatch.setattr(game, "_read_mouse_state", lambda: (True, (640, 385)))
     monkeypatch.setattr(pygame.time, "get_ticks", lambda: next(times))
     monkeypatch.setattr(pygame.display, "flip", finish_first_game)

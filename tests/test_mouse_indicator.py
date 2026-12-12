@@ -3,6 +3,7 @@
 import pygame
 
 from finger_slash_game.game import run
+from finger_slash_game.render import BASE_COLOR
 
 
 def test_mouse_indicator_disappears_after_release(monkeypatch):
@@ -21,4 +22,4 @@ def test_mouse_indicator_disappears_after_release(monkeypatch):
     monkeypatch.setattr(pygame.mouse, "get_pos", lambda: position)
     monkeypatch.setattr(pygame.display, "flip", capture_frame)
     assert run(max_frames=2, mouse_input=True) == 2
-    assert pixels == [(45, 212, 191), (0, 0, 0)]
+    assert pixels == [(45, 212, 191), BASE_COLOR]
